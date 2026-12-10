@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "At size four the offsets zero through three are distinct and wrap when the start calls for it.",
+      "clause": "even-periodic-ring",
+      "conclusion": "The proposition requires the stated convergence for every ring that satisfies both size conditions.",
+      "definitions": "Periodic indexing means adding the displacement and reducing modulo the number of qubits.",
+      "dependencies": "Fin n indexes sites and the site definition implements modular addition using the bound on any inhabited index.",
+      "hypotheses": "Example VI.5 and Appendix F.1 use even size. The lower bound four allows all four window sites to be distinct.",
+      "nonvacuity": "Sizes four, six and eight are admissible, and the even sizes continue without bound.",
+      "quantifiers": "The target quantifies over all natural ring sizes and introduces proofs of evenness and the lower bound.",
+      "scope_and_credit": "The authors impose evenness in the CZX model. The target fixes the range of its four-distinct-site construction.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At size four the phase includes the fourth edge from the last qubit back to the first.",
+      "clause": "czx-symmetry",
+      "conclusion": "The term czxUnitary n implements the operator in (135) and (F19) with the displayed order of factors.",
+      "definitions": "The diagonal CZ product gives the phase from adjacent bits and multiplies the global bit flip on its left.",
+      "dependencies": "The definitions use the configuration type, modular site operation, diagonal matrices and matrix multiplication.",
+      "hypotheses": "The computational basis labels each qubit by a bit and the edge after the final index returns to the first.",
+      "nonvacuity": "The all-zero input flips to the all-one basis vector with unit phase at every even size.",
+      "quantifiers": "The CZX operator is fixed at each admissible size and the CZ product ranges over every cycle edge.",
+      "scope_and_credit": "Liu and coauthors give the operator in Example VI.5, Eq. (135), and use it in the proposed limiting state.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The matrix dimensions of the two local spaces are four and sixteen at every ring size.",
+      "clause": "renormalization-channels",
+      "conclusion": "The four-site local channel is renormT applied after renormS, which is the source composition.",
+      "definitions": "S conjugates by V, pinches the sector blocks, traces the multiplicity and conjugates back by U adjoint. T inserts the normalized multiplicity identity with the reverse basis changes.",
+      "dependencies": "The block indices implement sector, multiplicity and within-sector order. Basis changes use qualified czxU and czxV identifiers.",
+      "hypotheses": "The four-site model uses the U and signed V of (F1) and (F7) with equal positive two-site weights and equal four-site weights.",
+      "nonvacuity": "The multiplicity dimension is four and the weight ratio is one fourth in each of the two sectors.",
+      "quantifiers": "The definitions specify S and T on all complex matrices of the input sizes with the source parameters fixed.",
+      "scope_and_credit": "Example VI.6, Eqs. (139)–(142), defines the maps and Appendix F.1 supplies their weights and change-of-basis data.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At size four the complement is empty and a shifted start still orders the four sites by cyclic displacement.",
+      "clause": "cyclic-window-embedding",
+      "conclusion": "The matrix-unit sum implements E on the ordered window and identity on its complement.",
+      "definitions": "Window encoding uses four consecutive bits in order. Updating those positions enumerates local matrix-unit inputs and preserves the complementary row and column indices.",
+      "dependencies": "windowCode and windowUpdate use modular sites and the same bit significance. windowSuperoperator uses matrix-unit inputs.",
+      "hypotheses": "At least four sites make every translated window consist of four distinct sites, including starts near the boundary.",
+      "nonvacuity": "Every embedded window has all sixteen computational-basis bit patterns at each admissible size.",
+      "quantifiers": "Each starting site in Fin n determines a translated channel on matrices indexed by global qubit configurations.",
+      "scope_and_credit": "The translation in (F8) uses the four consecutive original sites, as specified in the frozen manuscript.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For size four the two summands start at zero and two in zero-based indexing.",
+      "clause": "parent-generator",
+      "conclusion": "The resulting superoperator is the parent generator in the exponential of the evolution.",
+      "definitions": "Each summand is the window superoperator matrix minus the identity matrix acting on pairs of configurations.",
+      "dependencies": "The construction uses the matrix-unit basis in windowSuperoperator and the even-index Finset filter.",
+      "hypotheses": "The one-based starts 2i−1 in (F8) correspond to the zero-based starts 2(i−1) with periodic indexing.",
+      "nonvacuity": "The sum contains at least two terms on every admissible ring, all acting on the same space.",
+      "quantifiers": "For each even size the generator sums over the n/2 zero-based starts with even index.",
+      "scope_and_credit": "Appendix F.2, Eq. (F8), defines this sum for the CZX renormalization channel.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At size four the normalization is one sixteenth and the matrix identity has dimension sixteen.",
+      "clause": "fixed-initial-matrix",
+      "conclusion": "The matrix supplied to evolution in the limit is exactly the stated rho zero.",
+      "definitions": "The identity and global tensor power of Pauli X are added and multiplied by the inverse of two to the nth power.",
+      "dependencies": "The expression uses the identity and tensorX matrices with multiplication by a complex scalar.",
+      "hypotheses": "The initial condition is the matrix immediately preceding (F19) with the specified normalization.",
+      "nonvacuity": "Global bit flip has zero trace at every admissible size and the normalization gives initial trace one.",
+      "quantifiers": "For each admissible size the initial matrix is specified and the evolution is parametrized by real time.",
+      "scope_and_credit": "Appendix F.2(a) singles out this initial state and the frozen proposition adopts the same state.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At size four the inner coefficient is one half. The integer exponent expresses the negative powers at every admissible size.",
+      "clause": "forward-time-matrix-limit",
+      "conclusion": "The destination is the normalized sum of the identity and the CZX operator scaled by the signed power 1−n/2.",
+      "definitions": "The evolution is the matrix exponential acting on the matrix entries through matrix-vector multiplication in the matrix-unit basis.",
+      "dependencies": "NormedSpace.exp encodes the exponential action through mulVec, and Tendsto concludes convergence in the complex matrix topology.",
+      "hypotheses": "The evolution uses the fixed CZX generator, the periodic even ring and the normalized global X initial state.",
+      "nonvacuity": "The destination is one specified full matrix at each admitted size. The finite matrix topology is equivalent to entrywise convergence.",
+      "quantifiers": "For each size meeting the two hypotheses, the filter atTop on real time expresses time tending to positive infinity.",
+      "scope_and_credit": "The paper reports sizes four, six and eight numerically and conjectures the general formula. The fixed TrureTuring result proves this limit.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "c0da706f1a153c243eb866d64d49764658500751bd626e9d5513cafb386d2f30",
+  "repository": "lean4human/L4H-20261210-020739-9AAF-LiuCZXParentLindbladianSteadyState",
+  "reviewer_operation": "site-review-mbA099Uj9NtvQoqJi_D5LKpNKeKQ-LutsnbROrnJuFo",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The seven anchored clauses cover the domain, symmetry, renormalization channels, window embedding, generator, initial matrix and limit in (F19). Example VI.5 and Appendix F.1 supply evenness, Example VI.6 and Appendix F.1 give the channel definitions, and (F8) gives the odd-start sum. The target fixes that generator and initial matrix in the matrix-unit basis, then requires the same positive-time limit with the correct signed exponent and normalization. Both decoded language versions preserve these conditions and the formula.",
+  "source_digest": "6b7643e0d392f1f8d0144192bf25141fb3b45b95af86254af5f6886930f0a295",
+  "target_id": "proposition"
+}
