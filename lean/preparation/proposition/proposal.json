@@ -1,0 +1,116 @@
+{
+  "clauses": [
+    {
+      "excerpt": "The ring has an even number $N\\ge 4$ of qubits with periodic indexing.",
+      "id": "even-periodic-ring",
+      "lean_fragment": "def wishpool_target_prop : Prop := ∀ n : ℕ, Even n → 4 ≤ n →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Take an even ring of $N\\ge 4$ qubits, with site indices read modulo $N$. Let $X=\\sigma_x$ be the Pauli bit flip, let $I_N=I_2^{\\otimes N}$ be the identity, and set\n$$\nU_{\\mathrm{CZX}}^{(N)}=\n\\left(\\prod_{j=1}^{N}\\mathrm{CZ}_{j,j+1}\\right)X^{\\otimes N},\n$$\nwhere $\\mathrm{CZ}_{j,j+1}$ is the controlled-$Z$ gate on the indicated edge.",
+      "id": "czx-symmetry",
+      "lean_fragment": "/-- The tensor power of sigma-x, which flips every bit. -/\ndef CZXSteadyStateTarget.tensorX (n : ℕ) : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=\n  fun x y => if x = (fun j => y j + 1) then 1 else 0\n/-- Product of the controlled-z gates on every edge of the ring. -/\ndef CZXSteadyStateTarget.cz (n : ℕ) : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=\n  Matrix.diagonal fun x => (-1 : ℂ) ^ ∑ j : Fin n, (x j).val * (x (CZXSteadyStateTarget.site j 1)).val\n/-- The CZX symmetry operator, in the source order CZ times X. -/\ndef CZXSteadyStateTarget.czxUnitary (n : ℕ) : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=\n  CZXSteadyStateTarget.cz n * CZXSteadyStateTarget.tensorX n",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use the renormalization channels $S$ from four sites to two and $T$ from two sites to four given in Example VI.6, Eqs. (139)–(142), with the CZX matrices and weights in Appendix F.1. Put $E=T\\circ S$",
+      "id": "renormalization-channels",
+      "lean_fragment": "def CZXSteadyStateTarget.czxU : Matrix (Fin 4) (Fin 4) ℂ :=\n  !![1, 0, 0, 0; 0, 0, 0, 1; 0, 1, 0, 0; 0, 0, 1, 0]\n/-- The signed permutation in Appendix F, with source indices shifted by one. -/\ndef CZXSteadyStateTarget.czxV : Matrix (Fin 16) (Fin 16) ℂ := fun r c =>\n  if (r, c) ∈ ({(0, 0), (1, 15), (2, 2), (3, 13), (4, 4), (5, 11),\n      (6, 6), (8, 1), (9, 14), (10, 3), (12, 5), (13, 10), (14, 7),\n      (15, 8)} : Finset (Fin 16 × Fin 16)) then 1\n  else if (r, c) = (7, 9) ∨ (r, c) = (11, 12) then -1 else 0\n/-- The common two-site block weight. -/\nnoncomputable def CZXSteadyStateTarget.mu : ℝ := Real.sqrt 3 / 4\n/-- The scalar multiplying the four-dimensional multiplicity identity. -/\nnoncomputable def CZXSteadyStateTarget.nu : ℝ := Real.sqrt 3 / 16\nprivate def CZXSteadyStateTarget.block4 (l z : Fin 2) : Fin 4 := ⟨2 * l.val + z.val, by omega⟩\nprivate def CZXSteadyStateTarget.block16 (l : Fin 2) (m : Fin 4) (z : Fin 2) : Fin 16 :=\n  ⟨8 * l.val + 2 * m.val + z.val, by omega⟩\n/-- Block pinching and partial trace, conjugated by the two source unitaries. -/\nnoncomputable def CZXSteadyStateTarget.renormS (x : Matrix (Fin 16) (Fin 16) ℂ) :\n    Matrix (Fin 4) (Fin 4) ℂ :=\n  CZXSteadyStateTarget.czxUᴴ * Matrix.of (fun r s => if @Fin.divNat 2 2 r = @Fin.divNat 2 2 s then\n    ∑ m : Fin 4, (CZXSteadyStateTarget.czxV * x * CZXSteadyStateTarget.czxVᴴ)\n      (CZXSteadyStateTarget.block16 (@Fin.divNat 2 2 r) m (@Fin.modNat 2 2 r))\n      (CZXSteadyStateTarget.block16 (@Fin.divNat 2 2 s) m (@Fin.modNat 2 2 s))\n    else 0) * CZXSteadyStateTarget.czxU\n/-- Insertion of the normalized multiplicity state, with the source tensor order. -/\nnoncomputable def CZXSteadyStateTarget.renormT (y : Matrix (Fin 4) (Fin 4) ℂ) :\n    Matrix (Fin 16) (Fin 16) ℂ :=\n  CZXSteadyStateTarget.czxVᴴ * Matrix.of (fun r s => if @Fin.divNat 2 8 r = @Fin.divNat 2 8 s then\n    ((CZXSteadyStateTarget.nu / CZXSteadyStateTarget.mu : ℝ) : ℂ) * (1 : Matrix (Fin 4) (Fin 4) ℂ)\n      ((@Fin.divNat 4 2 ∘ @Fin.modNat 2 8) r) ((@Fin.divNat 4 2 ∘ @Fin.modNat 2 8) s) *\n      (CZXSteadyStateTarget.czxU * y * CZXSteadyStateTarget.czxUᴴ) (CZXSteadyStateTarget.block4 (@Fin.divNat 2 8 r) (@Fin.modNat 8 2 r))\n        (CZXSteadyStateTarget.block4 (@Fin.divNat 2 8 s) (@Fin.modNat 8 2 s)) else 0) * CZXSteadyStateTarget.czxV\n/-- The source four-site channel, T composed with S. -/\nnoncomputable def CZXSteadyStateTarget.localChannel (x : Matrix (Fin 16) (Fin 16) ℂ) :\n    Matrix (Fin 16) (Fin 16) ℂ := CZXSteadyStateTarget.renormT (CZXSteadyStateTarget.renormS x)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "let $E_i$ act by $E$ on the ordered cyclic window $i,i+1,i+2,i+3$ and by the identity outside it.",
+      "id": "cyclic-window-embedding",
+      "lean_fragment": "def CZXSteadyStateTarget.site {n : ℕ} (i : Fin n) (k : ℕ) : Fin n :=\n  ⟨(i.val + k) % n, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩\n/-- The four bits of a cyclic window, first site most significant. -/\ndef CZXSteadyStateTarget.windowCode {n : ℕ} (i : Fin n) (x : Fin n → Fin 2) : Fin 16 :=\n  ⟨8 * (x (CZXSteadyStateTarget.site i 0)).val + 4 * (x (CZXSteadyStateTarget.site i 1)).val +\n      2 * (x (CZXSteadyStateTarget.site i 2)).val + (x (CZXSteadyStateTarget.site i 3)).val, by\n    have := (x (CZXSteadyStateTarget.site i 0)).isLt\n    have := (x (CZXSteadyStateTarget.site i 1)).isLt\n    have := (x (CZXSteadyStateTarget.site i 2)).isLt\n    have := (x (CZXSteadyStateTarget.site i 3)).isLt\n    omega⟩\nprivate def CZXSteadyStateTarget.digit (p : Fin 16) (k : ℕ) : Fin 2 :=\n  ⟨p.val / 2 ^ k % 2, Nat.mod_lt _ (by decide)⟩\n/-- Write a four-bit word into a cyclic window. -/\ndef CZXSteadyStateTarget.windowUpdate {n : ℕ} (i : Fin n) (x : Fin n → Fin 2) (p : Fin 16) :\n    Fin n → Fin 2 :=\n  Function.update (Function.update (Function.update (Function.update x\n    (CZXSteadyStateTarget.site i 0) (CZXSteadyStateTarget.digit p 3)) (CZXSteadyStateTarget.site i 1) (CZXSteadyStateTarget.digit p 2))\n    (CZXSteadyStateTarget.site i 2) (CZXSteadyStateTarget.digit p 1)) (CZXSteadyStateTarget.site i 3) (CZXSteadyStateTarget.digit p 0)\n/-- E tensored with the identity on the complement of a cyclic window. -/\nnoncomputable def CZXSteadyStateTarget.windowChannel (n : ℕ) (i : Fin n)\n    (a : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ) :\n    Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ := fun x y =>\n  ∑ p : Fin 16, ∑ q : Fin 16,\n    CZXSteadyStateTarget.localChannel (Matrix.single p q 1) (CZXSteadyStateTarget.windowCode i x) (CZXSteadyStateTarget.windowCode i y) *\n      a (CZXSteadyStateTarget.windowUpdate i x p) (CZXSteadyStateTarget.windowUpdate i y q)\n/-- Matrix of a window channel in the matrix-unit basis. -/\nnoncomputable def CZXSteadyStateTarget.windowSuperoperator (n : ℕ) (i : Fin n) :\n    Matrix ((Fin n → Fin 2) × (Fin n → Fin 2))\n      ((Fin n → Fin 2) × (Fin n → Fin 2)) ℂ := fun x y =>\n  CZXSteadyStateTarget.windowChannel n i (Matrix.single y.1 y.2 1) x.1 x.2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The parent Lindbladian of Eq. (F8) is\n$$\n\\mathcal L^{(N)}=\\sum_{i=1}^{N/2}\\bigl(E_{2i-1}-\\mathrm{id}\\bigr).\n$$",
+      "id": "parent-generator",
+      "lean_fragment": "noncomputable def CZXSteadyStateTarget.parentLindbladian (n : ℕ) :\n    Matrix ((Fin n → Fin 2) × (Fin n → Fin 2))\n      ((Fin n → Fin 2) × (Fin n → Fin 2)) ℂ :=\n  ∑ i ∈ Finset.univ.filter (fun i : Fin n => i.val % 2 = 0),\n    (CZXSteadyStateTarget.windowSuperoperator n i - 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The initial density matrix is $\\rho_0=2^{-N}(I_N+X^{\\otimes N})$, with $I_N=I_2^{\\otimes N}$ and $X=\\sigma_x$.",
+      "id": "fixed-initial-matrix",
+      "lean_fragment": "  Tendsto (fun t : ℝ => CZXSteadyStateTarget.evolution n t (((2 : ℂ) ^ n)⁻¹ • (1 + CZXSteadyStateTarget.tensorX n))) atTop",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Starting at $\\rho_0=2^{-N}(I_N+X^{\\otimes N})$, does the evolution converge for every such $N$ as in Eq. (F19)?\n$$\n\\lim_{t\\to+\\infty} e^{t\\mathcal L^{(N)}}(\\rho_0)=\n2^{-N}\\left(I_N+2^{1-N/2}U_{\\mathrm{CZX}}^{(N)}\\right).\n$$\nThe limit is taken in the topology of the complex matrices indexed by the qubit configurations.",
+      "id": "forward-time-matrix-limit",
+      "lean_fragment": "def wishpool_target_prop : Prop := ∀ n : ℕ, Even n → 4 ≤ n →\n  Tendsto (fun t : ℝ => CZXSteadyStateTarget.evolution n t (((2 : ℂ) ^ n)⁻¹ • (1 + CZXSteadyStateTarget.tensorX n))) atTop\n    (𝓝 (((2 : ℂ) ^ n)⁻¹ •\n      (1 + (2 : ℂ) ^ (1 - (n / 2 : ℕ) : ℤ) • CZXSteadyStateTarget.czxUnitary n)))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-9427560f506782f7c0d32ae7a0981d02b708d670",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition specifies the generator, its initial matrix and the full matrix limit in (F19) for each even ring with at least four sites.",
+      "credit": "Liu, Ruiz-de-Alarcón, Styliaris, Sun, Pérez-García and Cirac report the formula numerically for four, six and eight sites and conjecture the general relation. TrureTuring supplies the fixed formal proof.",
+      "motivation": "The CZX parent Lindbladian evolves states on a periodic ring through local renormalization channels. The stated initial matrix selects a definite CZX coefficient in the steady-state family.",
+      "statement": "Take an even ring of $N\\ge 4$ qubits, with site indices read modulo $N$. Let $X=\\sigma_x$ be the Pauli bit flip, let $I_N=I_2^{\\otimes N}$ be the identity, and set\n$$\nU_{\\mathrm{CZX}}^{(N)}=\n\\left(\\prod_{j=1}^{N}\\mathrm{CZ}_{j,j+1}\\right)X^{\\otimes N},\n$$\nwhere $\\mathrm{CZ}_{j,j+1}$ is the controlled-$Z$ gate on the indicated edge.\n\nUse the renormalization channels $S$ from four sites to two and $T$ from two sites to four given in Example VI.6, Eqs. (139)–(142), with the CZX matrices and weights in Appendix F.1. Put $E=T\\circ S$ and let $E_i$ act by $E$ on the ordered cyclic window $i,i+1,i+2,i+3$ and by the identity outside it. The parent Lindbladian of Eq. (F8) is\n$$\n\\mathcal L^{(N)}=\\sum_{i=1}^{N/2}\\bigl(E_{2i-1}-\\mathrm{id}\\bigr).\n$$\n\nStarting at $\\rho_0=2^{-N}(I_N+X^{\\otimes N})$, does the evolution converge for every such $N$ as in Eq. (F19)?\n$$\n\\lim_{t\\to+\\infty} e^{t\\mathcal L^{(N)}}(\\rho_0)=\n2^{-N}\\left(I_N+2^{1-N/2}U_{\\mathrm{CZX}}^{(N)}\\right).\n$$\nThe limit is taken in the topology of the complex matrices indexed by the qubit configurations.",
+      "title": "Liu et al.’s CZX parent Lindbladian steady-state conjecture on even rings"
+    },
+    "zh": {
+      "contribution": "冻结命题明确了生成元、初始矩阵和矩阵极限，对至少有四个格点的每个偶数环陈述式 (F19)。",
+      "credit": "Liu、Ruiz-de-Alarcón、Styliaris、Sun、Pérez-García 和 Cirac 报告了四、六、八格点的数值结果，并提出一般情形的猜想。固定的形式化证明来自 TrureTuring。",
+      "motivation": "CZX 母 Lindblad 生成元通过局域重整化信道作用在周期量子比特环上。指定全局翻转初态后，演化极限决定稳态族中 CZX 对称算子的精确系数。",
+      "statement": "取含偶数个量子比特的环，$N\\ge 4$，格点下标按模 $N$ 解释。令 $X=\\sigma_x$ 为泡利比特翻转算子，$I_N=I_2^{\\otimes N}$ 为恒等算子，并记\n$$\nU_{\\mathrm{CZX}}^{(N)}=\n\\left(\\prod_{j=1}^{N}\\mathrm{CZ}_{j,j+1}\\right)X^{\\otimes N},\n$$\n其中 $\\mathrm{CZ}_{j,j+1}$ 是相应边上的受控 $Z$ 门。\n\n采用例 VI.6 式 (139)–(142) 的重整化信道 $S$（四格点到两格点）和 $T$（两格点到四格点），其中 CZX 矩阵与权重取自附录 F.1。令 $E=T\\circ S$，并令 $E_i$ 在有序循环窗口 $i,i+1,i+2,i+3$ 上施加 $E$，在窗口外施加恒等映射。式 (F8) 中的母 Lindblad 生成元为\n$$\n\\mathcal L^{(N)}=\\sum_{i=1}^{N/2}\\bigl(E_{2i-1}-\\mathrm{id}\\bigr).\n$$\n\n从初始密度矩阵 $\\rho_0=2^{-N}(I_N+X^{\\otimes N})$ 出发，对每个这样的 $N$，演化是否都收敛到式 (F19) 所给的稳态？\n$$\n\\lim_{t\\to+\\infty} e^{t\\mathcal L^{(N)}}(\\rho_0)=\n2^{-N}\\left(I_N+2^{1-N/2}U_{\\mathrm{CZX}}^{(N)}\\right).\n$$\n极限取在以量子比特配置为指标的复矩阵空间的拓扑中。",
+      "title": "Liu 等人的偶数环 CZX 母 Lindblad 生成元稳态猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-020739-9AAF-LiuCZXParentLindbladianSteadyState",
+  "review_scope": {
+    "boundary_cases": "At size four each window contains the full ring in its own cyclic order. Positive even sizes below four cannot realize four distinct sites in a window.",
+    "correspondence": {
+      "conclusion": "As real time tends to positive infinity, applying the generator exponential to the given initial matrix converges to the normalized sum of the identity and the specified CZX term.",
+      "correspondence": "The frozen definitions implement the source channels in a computational matrix-unit basis and the generator by translated channel matrices. The signed exponent 1 − n/2 encodes the coefficient in (F19).",
+      "definitions": "Example VI.5 gives the cyclic CZ-times-X operator. Example VI.6 and Appendix F.1 give the channel formulas, sector weights and basis changes. Appendix F.2 gives the localized generator sum.",
+      "hypotheses": "The CZX representation is for even rings. The target uses at least four sites to realize each four-site window with distinct sites and fixes the source initial matrix.",
+      "reviewer": "site-review-mbA099Uj9NtvQoqJi_D5LKpNKeKQ-LutsnbROrnJuFo",
+      "scope": "The proposition captures evolution from the initial matrix singled out in Appendix F.2(a). Section VII asks three further questions about other constructions and canonical forms.",
+      "source_statement": "Appendix F.2(a), p. 40, gives (F19) from the specified initial state at sizes 4, 6 and 8 numerically and conjectures the same relation for general N."
+    },
+    "dependencies": "The frozen target inlines the CZX channel and generator with Mathlib. The proposed solution cites the fixed TrureTuring result for claim.",
+    "domains": "Natural numbers index ring sizes, time is real, and complex matrices have rows and columns indexed by functions from Fin n to Fin 2.",
+    "nonvacuity": "Sizes four, six and eight satisfy the hypotheses, as do arbitrarily large even sizes. The initial matrix has trace one and the channel weight ratio is one fourth.",
+    "preparer": "site-publication-9427560f506782f7c0d32ae7a0981d02b708d670",
+    "reviewer": "site-review-mbA099Uj9NtvQoqJi_D5LKpNKeKQ-LutsnbROrnJuFo",
+    "source_sha256": "6b7643e0d392f1f8d0144192bf25141fb3b45b95af86254af5f6886930f0a295",
+    "target_digest": "81e17dbb387f77202f287728baa939ebbef3ae8c761c6996781d45b6ed5228de"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Yuhan Liu",
+      "Alberto Ruiz-de-Alarcón",
+      "Georgios Styliaris",
+      "Xiao-Qi Sun",
+      "David Pérez-García",
+      "J. Ignacio Cirac"
+    ],
+    "locator": "arXiv:2501.10552v2, Appendix F.2, “a. Evolution”, p. 40, Eq. (F19) and the conjecture immediately following it.",
+    "path": "README.md",
+    "prior_credit": "The authors report numerical agreement for N = 4, 6, 8 and conjecture the general formula. TrureTuring later formalized a proof for every even N ≥ 4 in the cited fixed declaration.",
+    "revision": "9427560f506782f7c0d32ae7a0981d02b708d670",
+    "sha256": "6b7643e0d392f1f8d0144192bf25141fb3b45b95af86254af5f6886930f0a295"
+  },
+  "source_digest": "6b7643e0d392f1f8d0144192bf25141fb3b45b95af86254af5f6886930f0a295",
+  "sources": {
+    "README.md": {
+      "sha256": "6b7643e0d392f1f8d0144192bf25141fb3b45b95af86254af5f6886930f0a295"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Analysis.Complex.Basic\nimport Mathlib.Analysis.Normed.Algebra.MatrixExponential\nimport Mathlib.Data.Finset.Update\n\nopen Matrix Filter\nopen scoped Topology ComplexConjugate\n\n/-- The two-site change of basis in Appendix F. -/\ndef CZXSteadyStateTarget.czxU : Matrix (Fin 4) (Fin 4) ℂ :=\n  !![1, 0, 0, 0; 0, 0, 0, 1; 0, 1, 0, 0; 0, 0, 1, 0]\n/-- The signed permutation in Appendix F, with source indices shifted by one. -/\ndef CZXSteadyStateTarget.czxV : Matrix (Fin 16) (Fin 16) ℂ := fun r c =>\n  if (r, c) ∈ ({(0, 0), (1, 15), (2, 2), (3, 13), (4, 4), (5, 11),\n      (6, 6), (8, 1), (9, 14), (10, 3), (12, 5), (13, 10), (14, 7),\n      (15, 8)} : Finset (Fin 16 × Fin 16)) then 1\n  else if (r, c) = (7, 9) ∨ (r, c) = (11, 12) then -1 else 0\n/-- The common two-site block weight. -/\nnoncomputable def CZXSteadyStateTarget.mu : ℝ := Real.sqrt 3 / 4\n/-- The scalar multiplying the four-dimensional multiplicity identity. -/\nnoncomputable def CZXSteadyStateTarget.nu : ℝ := Real.sqrt 3 / 16\nprivate def CZXSteadyStateTarget.block4 (l z : Fin 2) : Fin 4 := ⟨2 * l.val + z.val, by omega⟩\nprivate def CZXSteadyStateTarget.block16 (l : Fin 2) (m : Fin 4) (z : Fin 2) : Fin 16 :=\n  ⟨8 * l.val + 2 * m.val + z.val, by omega⟩\n/-- Block pinching and partial trace, conjugated by the two source unitaries. -/\nnoncomputable def CZXSteadyStateTarget.renormS (x : Matrix (Fin 16) (Fin 16) ℂ) :\n    Matrix (Fin 4) (Fin 4) ℂ :=\n  CZXSteadyStateTarget.czxUᴴ * Matrix.of (fun r s => if @Fin.divNat 2 2 r = @Fin.divNat 2 2 s then\n    ∑ m : Fin 4, (CZXSteadyStateTarget.czxV * x * CZXSteadyStateTarget.czxVᴴ)\n      (CZXSteadyStateTarget.block16 (@Fin.divNat 2 2 r) m (@Fin.modNat 2 2 r))\n      (CZXSteadyStateTarget.block16 (@Fin.divNat 2 2 s) m (@Fin.modNat 2 2 s))\n    else 0) * CZXSteadyStateTarget.czxU\n/-- Insertion of the normalized multiplicity state, with the source tensor order. -/\nnoncomputable def CZXSteadyStateTarget.renormT (y : Matrix (Fin 4) (Fin 4) ℂ) :\n    Matrix (Fin 16) (Fin 16) ℂ :=\n  CZXSteadyStateTarget.czxVᴴ * Matrix.of (fun r s => if @Fin.divNat 2 8 r = @Fin.divNat 2 8 s then\n    ((CZXSteadyStateTarget.nu / CZXSteadyStateTarget.mu : ℝ) : ℂ) * (1 : Matrix (Fin 4) (Fin 4) ℂ)\n      ((@Fin.divNat 4 2 ∘ @Fin.modNat 2 8) r) ((@Fin.divNat 4 2 ∘ @Fin.modNat 2 8) s) *\n      (CZXSteadyStateTarget.czxU * y * CZXSteadyStateTarget.czxUᴴ) (CZXSteadyStateTarget.block4 (@Fin.divNat 2 8 r) (@Fin.modNat 8 2 r))\n        (CZXSteadyStateTarget.block4 (@Fin.divNat 2 8 s) (@Fin.modNat 8 2 s)) else 0) * CZXSteadyStateTarget.czxV\n/-- The source four-site channel, T composed with S. -/\nnoncomputable def CZXSteadyStateTarget.localChannel (x : Matrix (Fin 16) (Fin 16) ℂ) :\n    Matrix (Fin 16) (Fin 16) ℂ := CZXSteadyStateTarget.renormT (CZXSteadyStateTarget.renormS x)\n/-- Cyclic displacement of a site. -/\ndef CZXSteadyStateTarget.site {n : ℕ} (i : Fin n) (k : ℕ) : Fin n :=\n  ⟨(i.val + k) % n, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩\n/-- The four bits of a cyclic window, first site most significant. -/\ndef CZXSteadyStateTarget.windowCode {n : ℕ} (i : Fin n) (x : Fin n → Fin 2) : Fin 16 :=\n  ⟨8 * (x (CZXSteadyStateTarget.site i 0)).val + 4 * (x (CZXSteadyStateTarget.site i 1)).val +\n      2 * (x (CZXSteadyStateTarget.site i 2)).val + (x (CZXSteadyStateTarget.site i 3)).val, by\n    have := (x (CZXSteadyStateTarget.site i 0)).isLt\n    have := (x (CZXSteadyStateTarget.site i 1)).isLt\n    have := (x (CZXSteadyStateTarget.site i 2)).isLt\n    have := (x (CZXSteadyStateTarget.site i 3)).isLt\n    omega⟩\nprivate def CZXSteadyStateTarget.digit (p : Fin 16) (k : ℕ) : Fin 2 :=\n  ⟨p.val / 2 ^ k % 2, Nat.mod_lt _ (by decide)⟩\n/-- Write a four-bit word into a cyclic window. -/\ndef CZXSteadyStateTarget.windowUpdate {n : ℕ} (i : Fin n) (x : Fin n → Fin 2) (p : Fin 16) :\n    Fin n → Fin 2 :=\n  Function.update (Function.update (Function.update (Function.update x\n    (CZXSteadyStateTarget.site i 0) (CZXSteadyStateTarget.digit p 3)) (CZXSteadyStateTarget.site i 1) (CZXSteadyStateTarget.digit p 2))\n    (CZXSteadyStateTarget.site i 2) (CZXSteadyStateTarget.digit p 1)) (CZXSteadyStateTarget.site i 3) (CZXSteadyStateTarget.digit p 0)\n/-- E tensored with the identity on the complement of a cyclic window. -/\nnoncomputable def CZXSteadyStateTarget.windowChannel (n : ℕ) (i : Fin n)\n    (a : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ) :\n    Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ := fun x y =>\n  ∑ p : Fin 16, ∑ q : Fin 16,\n    CZXSteadyStateTarget.localChannel (Matrix.single p q 1) (CZXSteadyStateTarget.windowCode i x) (CZXSteadyStateTarget.windowCode i y) *\n      a (CZXSteadyStateTarget.windowUpdate i x p) (CZXSteadyStateTarget.windowUpdate i y q)\n/-- Matrix of a window channel in the matrix-unit basis. -/\nnoncomputable def CZXSteadyStateTarget.windowSuperoperator (n : ℕ) (i : Fin n) :\n    Matrix ((Fin n → Fin 2) × (Fin n → Fin 2))\n      ((Fin n → Fin 2) × (Fin n → Fin 2)) ℂ := fun x y =>\n  CZXSteadyStateTarget.windowChannel n i (Matrix.single y.1 y.2 1) x.1 x.2\n/-- The parent generator, summed over zero-based even starting sites. -/\nnoncomputable def CZXSteadyStateTarget.parentLindbladian (n : ℕ) :\n    Matrix ((Fin n → Fin 2) × (Fin n → Fin 2))\n      ((Fin n → Fin 2) × (Fin n → Fin 2)) ℂ :=\n  ∑ i ∈ Finset.univ.filter (fun i : Fin n => i.val % 2 = 0),\n    (CZXSteadyStateTarget.windowSuperoperator n i - 1)\n/-- The tensor power of sigma-x, which flips every bit. -/\ndef CZXSteadyStateTarget.tensorX (n : ℕ) : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=\n  fun x y => if x = (fun j => y j + 1) then 1 else 0\n/-- Product of the controlled-z gates on every edge of the ring. -/\ndef CZXSteadyStateTarget.cz (n : ℕ) : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=\n  Matrix.diagonal fun x => (-1 : ℂ) ^ ∑ j : Fin n, (x j).val * (x (CZXSteadyStateTarget.site j 1)).val\n/-- The CZX symmetry operator, in the source order CZ times X. -/\ndef CZXSteadyStateTarget.czxUnitary (n : ℕ) : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=\n  CZXSteadyStateTarget.cz n * CZXSteadyStateTarget.tensorX n\n/-- The matrix exponential of the source parent generator acting on an operator. -/\nnoncomputable def CZXSteadyStateTarget.evolution (n : ℕ) (t : ℝ)\n    (a : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ) :\n    Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ := fun x y =>\n  (NormedSpace.exp ((t : ℂ) • CZXSteadyStateTarget.parentLindbladian n)).mulVec\n    (fun p => a p.1 p.2) (x, y)\n\n/-- The limit in (F19) for every even ring with four distinct sites per window. -/\ndef wishpool_target_prop : Prop := ∀ n : ℕ, Even n → 4 ≤ n →\n  Tendsto (fun t : ℝ => CZXSteadyStateTarget.evolution n t (((2 : ℂ) ^ n)⁻¹ • (1 + CZXSteadyStateTarget.tensorX n))) atTop\n    (𝓝 (((2 : ℂ) ^ n)⁻¹ •\n      (1 + (2 : ℂ) ^ (1 - (n / 2 : ℕ) : ℤ) • CZXSteadyStateTarget.czxUnitary n)))\n",
+    "state": "preparing",
+    "target_digest": "81e17dbb387f77202f287728baa939ebbef3ae8c761c6996781d45b6ed5228de"
+  },
+  "target_id": "proposition"
+}
