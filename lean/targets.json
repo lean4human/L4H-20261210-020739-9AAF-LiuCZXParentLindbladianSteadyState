@@ -24,6 +24,30 @@
           "value": "该公式确定了每个满足条件的环上，从指定初态出发的演化极限中 CZX 对称算子的精确系数。"
         }
       },
+      "review": {
+        "boundary_cases": "At size four each window contains the full ring in its own cyclic order. Positive even sizes below four cannot realize four distinct sites in a window.",
+        "correspondence": {
+          "conclusion": "As real time tends to positive infinity, applying the generator exponential to the given initial matrix converges to the normalized sum of the identity and the specified CZX term.",
+          "correspondence": "The frozen definitions implement the source channels in a computational matrix-unit basis and the generator by translated channel matrices. The signed exponent 1 − n/2 encodes the coefficient in (F19).",
+          "definitions": "Example VI.5 gives the cyclic CZ-times-X operator. Example VI.6 and Appendix F.1 give the channel formulas, sector weights and basis changes. Appendix F.2 gives the localized generator sum.",
+          "hypotheses": "The CZX representation is for even rings. The target uses at least four sites to realize each four-site window with distinct sites and fixes the source initial matrix.",
+          "reviewer": "site-review-mbA099Uj9NtvQoqJi_D5LKpNKeKQ-LutsnbROrnJuFo",
+          "scope": "The proposition captures evolution from the initial matrix singled out in Appendix F.2(a). Section VII asks three further questions about other constructions and canonical forms.",
+          "source_statement": "Appendix F.2(a), p. 40, gives (F19) from the specified initial state at sizes 4, 6 and 8 numerically and conjectures the same relation for general N."
+        },
+        "dependencies": "The frozen target inlines the CZX channel and generator with Mathlib. The proposed solution cites the fixed TrureTuring result for claim.",
+        "domains": "Natural numbers index ring sizes, time is real, and complex matrices have rows and columns indexed by functions from Fin n to Fin 2.",
+        "evidence": {
+          "audit_sha256": "949fdf8a3af6c9453765ced7f655a8dc3545c6cedf813660ab8cedbb6c1fe19b",
+          "owner_pull_request": 1,
+          "proposal_sha256": "c0da706f1a153c243eb866d64d49764658500751bd626e9d5513cafb386d2f30"
+        },
+        "nonvacuity": "Sizes four, six and eight satisfy the hypotheses, as do arbitrarily large even sizes. The initial matrix has trace one and the channel weight ratio is one fourth.",
+        "preparer": "site-publication-9427560f506782f7c0d32ae7a0981d02b708d670",
+        "reviewer": "site-review-mbA099Uj9NtvQoqJi_D5LKpNKeKQ-LutsnbROrnJuFo",
+        "source_sha256": "6b7643e0d392f1f8d0144192bf25141fb3b45b95af86254af5f6886930f0a295",
+        "target_digest": "81e17dbb387f77202f287728baa939ebbef3ae8c761c6996781d45b6ed5228de"
+      },
       "source": {
         "authors": [
           "Yuhan Liu",
@@ -39,7 +63,7 @@
         "revision": "9427560f506782f7c0d32ae7a0981d02b708d670",
         "sha256": "6b7643e0d392f1f8d0144192bf25141fb3b45b95af86254af5f6886930f0a295"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "81e17dbb387f77202f287728baa939ebbef3ae8c761c6996781d45b6ed5228de"
     }
   }
