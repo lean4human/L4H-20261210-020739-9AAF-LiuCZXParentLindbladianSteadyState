@@ -9,5 +9,38 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-020739-9AAF-LiuCZXParentLindbladianSteadyState",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Take an even ring of $N\\ge 4$ qubits, with site indices read modulo $N$. Let $X=\\sigma_x$ be the Pauli bit flip, let $I_N=I_2^{\\otimes N}$ be the identity, and set\n$$\nU_{\\mathrm{CZX}}^{(N)}=\n\\left(\\prod_{j=1}^{N}\\mathrm{CZ}_{j,j+1}\\right)X^{\\otimes N},\n$$\nwhere $\\mathrm{CZ}_{j,j+1}$ is the controlled-$Z$ gate on the indicated edge.\n\nUse the renormalization channels $S$ from four sites to two and $T$ from two sites to four given in Example VI.6, Eqs. (139)–(142), with the CZX matrices and weights in Appendix F.1. Put $E=T\\circ S$ and let $E_i$ act by $E$ on the ordered cyclic window $i,i+1,i+2,i+3$ and by the identity outside it. The parent Lindbladian of Eq. (F8) is\n$$\n\\mathcal L^{(N)}=\\sum_{i=1}^{N/2}\\bigl(E_{2i-1}-\\mathrm{id}\\bigr).\n$$\n\nStarting at $\\rho_0=2^{-N}(I_N+X^{\\otimes N})$, does the evolution converge for every such $N$ as in Eq. (F19)?\n$$\n\\lim_{t\\to+\\infty} e^{t\\mathcal L^{(N)}}(\\rho_0)=\n2^{-N}\\left(I_N+2^{1-N/2}U_{\\mathrm{CZX}}^{(N)}\\right).\n$$\nThe limit is taken in the topology of the complex matrices indexed by the qubit configurations.",
+          "title": "Liu et al.’s CZX parent Lindbladian steady-state conjecture on even rings",
+          "value": "The formula gives the exact CZX symmetry coefficient in the limit reached from the specified initial state on every admissible ring."
+        },
+        "zh": {
+          "statement": "取含偶数个量子比特的环，$N\\ge 4$，格点下标按模 $N$ 解释。令 $X=\\sigma_x$ 为泡利比特翻转算子，$I_N=I_2^{\\otimes N}$ 为恒等算子，并记\n$$\nU_{\\mathrm{CZX}}^{(N)}=\n\\left(\\prod_{j=1}^{N}\\mathrm{CZ}_{j,j+1}\\right)X^{\\otimes N},\n$$\n其中 $\\mathrm{CZ}_{j,j+1}$ 是相应边上的受控 $Z$ 门。\n\n采用例 VI.6 式 (139)–(142) 的重整化信道 $S$（四格点到两格点）和 $T$（两格点到四格点），其中 CZX 矩阵与权重取自附录 F.1。令 $E=T\\circ S$，并令 $E_i$ 在有序循环窗口 $i,i+1,i+2,i+3$ 上施加 $E$，在窗口外施加恒等映射。式 (F8) 中的母 Lindblad 生成元为\n$$\n\\mathcal L^{(N)}=\\sum_{i=1}^{N/2}\\bigl(E_{2i-1}-\\mathrm{id}\\bigr).\n$$\n\n从初始密度矩阵 $\\rho_0=2^{-N}(I_N+X^{\\otimes N})$ 出发，对每个这样的 $N$，演化是否都收敛到式 (F19) 所给的稳态？\n$$\n\\lim_{t\\to+\\infty} e^{t\\mathcal L^{(N)}}(\\rho_0)=\n2^{-N}\\left(I_N+2^{1-N/2}U_{\\mathrm{CZX}}^{(N)}\\right).\n$$\n极限取在以量子比特配置为指标的复矩阵空间的拓扑中。",
+          "title": "Liu 等人的偶数环 CZX 母 Lindblad 生成元稳态猜想",
+          "value": "该公式确定了每个满足条件的环上，从指定初态出发的演化极限中 CZX 对称算子的精确系数。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Yuhan Liu",
+          "Alberto Ruiz-de-Alarcón",
+          "Georgios Styliaris",
+          "Xiao-Qi Sun",
+          "David Pérez-García",
+          "J. Ignacio Cirac"
+        ],
+        "locator": "arXiv:2501.10552v2, Appendix F.2, “a. Evolution”, p. 40, Eq. (F19) and the conjecture immediately following it.",
+        "path": "README.md",
+        "prior_credit": "The authors report numerical agreement for N = 4, 6, 8 and conjecture the general formula. TrureTuring later formalized a proof for every even N ≥ 4 in the cited fixed declaration.",
+        "revision": "9427560f506782f7c0d32ae7a0981d02b708d670",
+        "sha256": "6b7643e0d392f1f8d0144192bf25141fb3b45b95af86254af5f6886930f0a295"
+      },
+      "state": "preparing",
+      "target_digest": "81e17dbb387f77202f287728baa939ebbef3ae8c761c6996781d45b6ed5228de"
+    }
+  }
 }
